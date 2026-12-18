@@ -87,6 +87,18 @@ export function setupError(setup: InterviewSetup, groups: DocumentGroup[], today
   if (group.error) return "스캔에 실패한 서류 그룹은 쓸 수 없어요.";
 }
 
+/** 면접 준비 중에 새로 등록한 서류 그룹. 텍스트로 붙여넣은 서류가 있어야 분석 없이 바로 면접에 쓸 수 있다 */
+export type CreatedGroup = { id: string; interviewDate: string | null; usable: boolean };
+
+/**
+ * 새 서류 그룹을 등록한 뒤의 설정. 바로 쓸 수 있는 그룹만 고르고, 분석이 필요한 그룹이면 고른 값을 그대로 둔다.
+ * 보관 날짜가 비어 있을 때만 새 그룹의 면접일로 채운다
+ */
+export function chooseCreatedGroup(setup: InterviewSetup, group: CreatedGroup, today: string): InterviewSetup {
+  if (!group.usable) return setup;
+  return { ...setup, groupId: group.id, deleteAfter: setup.deleteAfter ?? keepDateOf(group.interviewDate, today) };
+}
+
 export const GROUP_NAME_MAX = 30;
 
 export function groupNameError(name: string) {

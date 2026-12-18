@@ -1,8 +1,9 @@
 "use client";
 
+import type { Dispatch, SetStateAction } from "react";
 import { ChoiceCard } from "@/components/ui/ChoiceCard/ChoiceCard";
 import type { IconName } from "@/components/ui/Icon/Icon";
-import { chooseMode, chooseType, COMPANY_LABEL, COUNTS, hasPersonality, KEEP_MAX_DAYS, MAX_SECTIONS, sectionsNeedDocuments, SPEED_LABEL, TYPE_LABEL, VOICE_LABEL } from "@/features/interview/setup";
+import { chooseCreatedGroup, chooseMode, chooseType, COMPANY_LABEL, COUNTS, hasPersonality, KEEP_MAX_DAYS, MAX_SECTIONS, sectionsNeedDocuments, SPEED_LABEL, TYPE_LABEL, VOICE_LABEL } from "@/features/interview/setup";
 import type { DocumentGroup, InterviewSetup, InterviewType, SpeechSpeed, SpeechVoice } from "@/features/interview/types";
 import { CoreValueField } from "../CoreValueField/CoreValueField";
 import { DocumentSection } from "../DocumentSection/DocumentSection";
@@ -10,7 +11,7 @@ import { KeepDateField } from "../KeepDateField/KeepDateField";
 import { Section } from "../Section/Section";
 import styles from "./InfoStep.module.css";
 
-type Props = { setup: InterviewSetup; groups: DocumentGroup[]; today: string; onChange: (setup: InterviewSetup) => void };
+type Props = { setup: InterviewSetup; groups: DocumentGroup[]; today: string; onChange: Dispatch<SetStateAction<InterviewSetup>> };
 
 const TYPES: { type: InterviewType; icon: IconName; description: string }[] = [
   { type: "experience", icon: "file", description: "자소서 · 직무기술서로 만든 심층 질문" },
@@ -20,7 +21,8 @@ const TYPES: { type: InterviewType; icon: IconName; description: string }[] = [
 ];
 
 export function InfoStep({ setup, groups, today, onChange }: Props) {
-  const set = (change: Partial<InterviewSetup>) => onChange({ ...setup, ...change });
+  // 늦게 끝나는 작업(서류 그룹 등록)이 그사이 바꾼 값을 덮지 않게 늘 최신 설정에 합친다
+  const set = (change: Partial<InterviewSetup>) => onChange((current) => ({ ...current, ...change }));
   const { sections } = setup;
   const real = setup.mode === "real";
   const bundled = sections.length > 1;
@@ -119,7 +121,7 @@ export function InfoStep({ setup, groups, today, onChange }: Props) {
               <CoreValueField values={setup.coreValues} onChange={(coreValues) => set({ coreValues })} />
             </Section>
           )}
-          {documents && <DocumentSection setup={setup} groups={groups} today={today} onChange={set} />}
+          {documents && <DocumentSection setup={setup} groups={groups} today={today} onChange={set} onCreated={(group) => onChange((current) => chooseCreatedGroup(current, group, today))} />}
         </div>
       )}
     </>
