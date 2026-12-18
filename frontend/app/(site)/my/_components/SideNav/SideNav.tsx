@@ -35,8 +35,8 @@ export function SideNav({ nickname, email, photoVersion, admin }: Props) {
         <ProfilePhoto src={profilePhotoUrl(photoVersion)} alt="" size={48} className={styles.avatar} />
         <div className={styles.who}>
           <p className={styles.name}>
-            {nickname}
-            {admin && <Chip size="sm">관리자</Chip>}
+            <span className={styles.nickname} title={nickname}>{nickname}</span>
+            {admin && <span className={styles.badge}><Chip size="sm">관리자</Chip></span>}
           </p>
           <p className={styles.email}>{email}</p>
         </div>
