@@ -7,14 +7,20 @@ import { Modal } from "@/components/ui/Modal/Modal";
 import { DocumentGroupForm } from "@/features/document/components/DocumentGroupForm/DocumentGroupForm";
 import { ChoiceCard } from "@/components/ui/ChoiceCard/ChoiceCard";
 import { Icon } from "@/components/ui/Icon/Icon";
-import { keepDateOf, needsDocuments, TYPE_LABEL } from "@/features/interview/setup";
+import { keepDateOf, needsDocuments, TYPE_LABEL, type CreatedGroup } from "@/features/interview/setup";
 import type { DocumentGroup, InterviewSetup } from "@/features/interview/types";
 import { Section } from "../Section/Section";
 import styles from "./DocumentSection.module.css";
 
-type Props = { setup: InterviewSetup; groups: DocumentGroup[]; today: string; onChange: (change: Partial<InterviewSetup>) => void };
+type Props = {
+  setup: InterviewSetup;
+  groups: DocumentGroup[];
+  today: string;
+  onChange: (change: Partial<InterviewSetup>) => void;
+  onCreated: (group: CreatedGroup) => void;
+};
 
-export function DocumentSection({ setup, groups, today, onChange }: Props) {
+export function DocumentSection({ setup, groups, today, onChange, onCreated }: Props) {
   useAnalysisRefresh(groups);
   const [creating, setCreating] = useState(false);
   // 경험 면접이 없으면(인성만) 서류 없이도 볼 수 있다
@@ -71,7 +77,7 @@ export function DocumentSection({ setup, groups, today, onChange }: Props) {
         </div>
         <ButtonLink variant="outline" size="lg" className={styles.manage} href="/my/documents">서류 관리·분석</ButtonLink>
       </Section>
-      <Modal open={creating} title="새 서류 그룹 등록" onClose={() => setCreating(false)}><DocumentGroupForm onClose={() => setCreating(false)} /></Modal>
+      <Modal open={creating} title="새 서류 그룹 등록" onClose={() => setCreating(false)}><DocumentGroupForm onClose={() => setCreating(false)} onCreated={(id, created) => onCreated({ id, ...created })} /></Modal>
     </div>
   );
 }

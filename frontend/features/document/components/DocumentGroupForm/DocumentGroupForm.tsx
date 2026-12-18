@@ -6,7 +6,10 @@ import { TextField } from "@/components/ui/TextField/TextField";
 import { SelectField } from "@/components/ui/SelectField/SelectField";
 import styles from "./DocumentGroupForm.module.css";
 
-export function DocumentGroupForm({ onClose, onCreated }: { onClose: () => void; onCreated?: (id: string) => void }) {
+/** usable: 텍스트 서류가 있어 분석 없이 바로 쓸 수 있는 그룹 */
+type Created = { interviewDate: string | null; usable: boolean };
+
+export function DocumentGroupForm({ onClose, onCreated }: { onClose: () => void; onCreated?: (id: string, created: Created) => void }) {
   const router = useRouter();
   const [rows, setRows] = useState([{ id: 0, source: "FILE" }]);
   const [pending, setPending] = useState(false);
@@ -26,7 +29,8 @@ export function DocumentGroupForm({ onClose, onCreated }: { onClose: () => void;
       const response = await fetch("/api/document-groups", { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error?.detail ?? "서류를 저장하지 못했어요.");
-      router.refresh(); onCreated?.(result.data.id); onClose();
+      const date = form.get("date");
+      router.refresh(); onCreated?.(result.data.id, { interviewDate: typeof date === "string" && date ? date : null, usable: rows.some(({ id, source }) => source === "TEXT" && String(form.get(`text-${id}`) ?? "").trim() !== "") }); onClose();
     } catch (error) { setError(error instanceof Error ? error.message : "서류를 저장하지 못했어요."); }
     finally { setPending(false); }
   }}>

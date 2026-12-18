@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseMode, chooseType, initialSetup, isDate, keepDateOf, longDateLabel, setupError, todayInSeoul } from "@/features/interview/setup";
+import { chooseCreatedGroup, chooseMode, chooseType, initialSetup, isDate, keepDateOf, longDateLabel, setupError, todayInSeoul } from "@/features/interview/setup";
 import { monthDays, shiftMonth } from "@/lib/calendar";
 import type { DocumentGroup, InterviewSetup, InterviewType } from "@/features/interview/types";
 
@@ -138,4 +138,17 @@ describe("핵심가치", () => {
   it("다른 유형에서는 받지 않는다", () => expect(check({ coreValues: ["도전"] })).toBeDefined());
   it("묶은 섹션에 인성이 있으면 받는다", () =>
     expect(check({ mode: "real", sections: [{ type: "cs", count: 3 }, { type: "personality", count: 3 }], groupId: null, coreValues: ["도전"] })).toBeUndefined());
+});
+
+describe("새로 등록한 서류 그룹", () => {
+  const today = "2026-11-25";
+  const created = { id: "new", interviewDate: "2026-12-01", usable: true };
+  it("바로 쓸 수 있는 그룹은 고르고, 고른 다른 값은 그대로 둔다", () =>
+    expect(chooseCreatedGroup({ ...setup, company: "public" }, created, today)).toEqual({ ...setup, company: "public", groupId: "new" }));
+  it("분석이 필요한 그룹이면 고른 그룹을 그대로 둔다", () => expect(chooseCreatedGroup(setup, { ...created, usable: false }, today)).toBe(setup));
+  it("보관 날짜가 비어 있을 때만 새 그룹의 면접일로 채운다", () => {
+    expect(chooseCreatedGroup({ ...setup, deleteAfter: null }, created, today).deleteAfter).toBe("2026-12-01");
+    expect(chooseCreatedGroup(setup, created, today).deleteAfter).toBe("2026-12-10");
+    expect(chooseCreatedGroup({ ...setup, deleteAfter: null }, { ...created, interviewDate: "2026-11-24" }, today).deleteAfter).toBeNull();
+  });
 });
