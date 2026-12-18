@@ -30,7 +30,7 @@ export function DocumentGroupForm({ onClose, onCreated }: { onClose: () => void;
       const result = await response.json();
       if (!response.ok) throw new Error(result.error?.detail ?? "서류를 저장하지 못했어요.");
       const date = form.get("date");
-      router.refresh(); onCreated?.(result.data.id, { interviewDate: typeof date === "string" && date ? date : null, usable: rows.some(({ source }) => source === "TEXT") }); onClose();
+      router.refresh(); onCreated?.(result.data.id, { interviewDate: typeof date === "string" && date ? date : null, usable: rows.some(({ id, source }) => source === "TEXT" && String(form.get(`text-${id}`) ?? "").trim() !== "") }); onClose();
     } catch (error) { setError(error instanceof Error ? error.message : "서류를 저장하지 못했어요."); }
     finally { setPending(false); }
   }}>
